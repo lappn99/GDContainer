@@ -24,6 +24,7 @@ public abstract partial class DependencyScope : Node
     public override void _EnterTree()
     {
         base._EnterTree();
+        RegisterInstance(this);
         Configure();
     }
 
@@ -34,6 +35,12 @@ public abstract partial class DependencyScope : Node
         {
             ready.Ready();
         }
+        
+        foreach (var child in GetChildren())
+        {
+            InjectInstance(child);
+        }
+        
         ChildEnteredTree += OnChildEnteredTree;
     }
 
@@ -214,8 +221,22 @@ public abstract partial class DependencyScope : Node
             return false;
         }
     }
-    
-    
+
+    protected void RegisterInNewNode<T>(Node parent = null)
+        where T: Node
+    {
+        T newInstance = (T)CreateSingleton(typeof(T));
+        RegisterNode<T>(newInstance);
+        if (parent == null)
+        {
+            AddChild(newInstance);
+        }
+        else
+        {
+            parent.AddChild(newInstance);
+        }
+        
+    }
 
     public void InjectInstance( object instance)
     {
